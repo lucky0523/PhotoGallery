@@ -227,6 +227,7 @@
             padding: 16px 24px;
             background: #f8f9fa;
             border-bottom: 1px solid #e9ecef;
+            flex-shrink: 0;
         }
         
         .modal-title {
@@ -239,6 +240,8 @@
             flex: 1;
             display: flex;
             position: relative;
+            min-height: 0;
+            overflow: hidden;
         }
 
         .map-type-switch {
@@ -287,10 +290,20 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .preview-panel button {
+            flex-shrink: 0;
         }
         
         .preview-image {
             width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            object-fit: contain;
+            background: #eef1f4;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
@@ -300,6 +313,7 @@
             padding: 16px;
             border-radius: 8px;
             border: 1px solid #e9ecef;
+            flex-shrink: 0;
         }
         
         .coord-display h4 {
