@@ -45,7 +45,7 @@ def path_to_url(path):
         rel = path[len(media_root):].lstrip('/')
         return settings.MEDIA_URL + rel
     # 如果是相对路径（如 app/data/dynamic/...），找 data/dynamic 之后的部分
-    marker = settings.MEDIA_RELATIVE_PATH
+    marker = settings.MEDIA_RELATIVE_PATH.replace('\\', '/')
     idx = path.find(marker)
     if idx != -1:
         return settings.MEDIA_URL + path[idx + len(marker) + 1:]
@@ -262,8 +262,8 @@ def decode_address_from_gps(lat, lng):
     logger.info(f"Decode address from GPS using BigDataCloud, lat: {lat}, lng: {lng}")
 
     try:
-        # BigDataCloud反向地理编码API
-        api_url = f"https://api.bigdatacloud.net/data/reverse-geocode-client"
+        # BigDataCloud反向地理编码API（服务端调用必须用 server 端点，client 端点会返回 402）
+        api_url = f"https://api.bigdatacloud.net/data/reverse-geocode"
         params = {
             'latitude': lat,
             'longitude': lng,
