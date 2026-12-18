@@ -5,31 +5,102 @@
 	<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
 	<style type="text/css">
 	body, html,#allmap {width: 100%;height: 100%;overflow: hidden;margin:0;font-family:"微软雅黑";}
+	#panel {position: absolute; top: 10px; left: 10px; background: #fff; padding: 10px 12px; z-index: 999;
+		border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 13px; min-width: 190px;}
+	#map_types {display: flex; gap: 6px; margin-bottom: 8px;}
+	#map_types button {flex: 1; padding: 5px 8px; font-size: 13px; cursor: pointer;
+		border: 1px solid #d0d0d0; background: #f7f7f7; border-radius: 4px; color: #333;}
+	#map_types button:hover {background: #eee;}
+	#map_types button.active {background: #3385ff; border-color: #3385ff; color: #fff;}
+	#coords div {line-height: 1.7;}
+	#coords span {font-family: Consolas, monospace;}
+	#debug_info {color: #c00; font-size: 12px; margin-top: 4px;}
 	</style>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script type="text/javascript" src="//api.map.baidu.com/api?type=webgl&v=1.0&ak=TSuBY5iecr0Qjq8jvTJrghaLchcEsXMG"></script>
-	<title>地球模式</title>
+	<title>位置选择</title>
 </head>
 <body>
 	<div id="allmap"></div>
-    <div style="position: absolute; top: 10px; left: 10px; background: white; padding: 10px; z-index: 999;">
-    <div>经度: <span id="pick_longitude">-</span></div>
-    <div>纬度: <span id="pick_latitude">-</span></div>
-    <div id="debug_info" style="color: red; font-size: 12px;"></div>
-</div>
+	<div id="panel">
+		<div id="map_types">
+			<button type="button" data-type="normal" class="active">普通</button>
+			<button type="button" data-type="satellite">卫星</button>
+			<button type="button" data-type="hybrid">混合</button>
+		</div>
+		<div id="coords">
+			<div>经度: <span id="pick_longitude">-</span></div>
+			<div>纬度: <span id="pick_latitude">-</span></div>
+			<div>行政区: <span id="pick_region" style="font-family: inherit;">-</span></div>
+		</div>
+		<div id="debug_info"></div>
+	</div>
 </body>
 </html>
 <script type="text/javascript">
-    // GL版命名空间为BMapGL
+	// GL版命名空间为BMapGL
 	var map = new BMapGL.Map("allmap");    // 创建Map实例
 	map.centerAndZoom(new BMapGL.Point(118.5, 27.5), 5);  // 初始化地图,设置中心点坐标和地图级别
 	map.enableScrollWheelZoom(true);     //开启鼠标滚轮缩放
-	map.setMapType(BMAP_SATELLITE_MAP);      // 设置地图类型为地球模式
-    map.addEventListener('click', function (e) {
-            console.log(Object.keys(e.latlng))
-            // alert('点击位置经纬度：' + e.latlng.lng + ',' + e.latlng.lat);
-            $("#pick_longitude").text(e.latlng.lng);
-            $("#pick_latitude").text(e.latlng.lat);
-        });
-        $("#debug_info").text("地图加载成功");
+
+	// 地图类型：普通 / 卫星 / 混合
+	var MAP_TYPES = {
+		normal: BMAP_NORMAL_MAP,
+		satellite: BMAP_SATELLITE_MAP,
+		hybrid: BMAP_HYBRID_MAP
+	};
+	map.setMapType(MAP_TYPES.normal);
+
+	$("#map_types button").on("click", function () {
+		var type = $(this).data("type");
+		map.setMapType(MAP_TYPES[type]);
+		$("#map_types button").removeClass("active");
+		$(this).addClass("active");
+		// 卫星/混合模式下标记点容易看不清，保持标记在最上层
+		if (marker) {
+			marker.setTop(true);
+		}
+	});
+
+	// 反向解析行政区（省 / 市 / 区），使用后端已有的 BigDataCloud 接口，保证与入库数据一致
+	var geocode_seq = 0;
+	function fetch_region(lng, lat) {
+		var seq = ++geocode_seq;
+		$("#pick_region").text("查询中…");
+		$.ajax({
+			url: "/geocode",
+			data: {lng: lng, lat: lat},
+			dataType: "json",
+			success: function (d) {
+				if (seq !== geocode_seq) return;  // 忽略过期的响应
+				if (d.code === 200) {
+					var parts = [d.province, d.city, d.district].filter(function (v) { return v; });
+					$("#pick_region").text(parts.length ? parts.join(" · ") : "未知区域");
+				} else {
+					$("#pick_region").text(d.message || "查询失败");
+				}
+			},
+			error: function () {
+				if (seq !== geocode_seq) return;
+				$("#pick_region").text("查询失败");
+			}
+		});
+	}
+
+	// 选点标记，点击地图时移动到点击位置
+	var marker = null;
+	map.addEventListener('click', function (e) {
+		var point = new BMapGL.Point(e.latlng.lng, e.latlng.lat);
+		if (!marker) {
+			marker = new BMapGL.Marker(point);
+			marker.setTop(true);
+			map.addOverlay(marker);
+		} else {
+			marker.setPosition(point);
+		}
+		$("#pick_longitude").text(e.latlng.lng.toFixed(6));
+		$("#pick_latitude").text(e.latlng.lat.toFixed(6));
+		fetch_region(e.latlng.lng.toFixed(6), e.latlng.lat.toFixed(6));
+	});
+	$("#debug_info").text("");
 </script>

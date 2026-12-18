@@ -326,6 +326,25 @@ def position_picker(request):
     return render(request, 'map_position_picker.html', {'message': "Hello World!"})
 
 
+# internal interface
+@require_internal_request
+def geocode(request):
+    lng = request.GET.get('lng', None)
+    lat = request.GET.get('lat', None)
+    if not utils.is_number(lng) or not utils.is_number(lat):
+        return HttpResponse(json.dumps({'code': 400, 'message': '经纬度格式错误'}, ensure_ascii=False),
+                            content_type='application/json')
+    country, province, city, district = utils.decode_address_from_gps(float(lat), float(lng))
+    result = {
+        'code': 200,
+        'country': country,
+        'province': province,
+        'city': city,
+        'district': district
+    }
+    return HttpResponse(json.dumps(result, ensure_ascii=False), content_type='application/json')
+
+
 def add_all(path, is_film=False):
     for sub_path in os.scandir(path):
         if utils.is_photo_file(sub_path):

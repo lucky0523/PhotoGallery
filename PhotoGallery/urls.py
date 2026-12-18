@@ -29,6 +29,7 @@ urlpatterns = [
     path('query_list', views.query_list),
     path('query_image', views.query_image),
     path('action', views.action),
+    path('geocode', views.geocode),
 
     # 管理员接口
     path('admin/', admin.site.urls),
