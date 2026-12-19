@@ -423,6 +423,200 @@
             color: #991b1b;
             border: 1px solid #fecaca;
         }
+
+        /* ================= 移动端适配（仅窄屏生效，桌面端不受影响） ================= */
+        /* 一档：平板 / 大屏手机（<=768px） */
+        @media (max-width: 768px) {
+            /* 禁止页面横向溢出 */
+            html,
+            body {
+                overflow-x: hidden;
+            }
+
+            /* 顶部导航：允许换行，加大点击区域 */
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px 12px;
+                margin-bottom: 8px;
+            }
+
+            .nav-links a {
+                display: inline-flex;
+                align-items: center;
+                padding: 8px 12px;
+                min-height: 36px;
+            }
+
+            .page-header {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .upload-section {
+                padding: 16px;
+                margin-bottom: 16px;
+                border-radius: 10px;
+            }
+
+            /* 上传拖拽区与选择文件按钮全宽显示 */
+            .upload-area {
+                padding: 24px 16px;
+            }
+
+            .upload-icon {
+                width: 48px;
+                height: 48px;
+                margin-bottom: 12px;
+            }
+
+            .upload-text {
+                font-size: 14px;
+            }
+
+            .upload-hint {
+                font-size: 12px;
+            }
+
+            .file-input-wrapper {
+                display: block;
+                width: 100%;
+                margin-top: 14px;
+            }
+
+            .file-input-wrapper .btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 44px;
+            }
+
+            /* 已选文件标签：可收缩换行，长文件名不再撑破布局 */
+            .file-list {
+                gap: 6px;
+            }
+
+            .file-tag {
+                max-width: 100%;
+                word-break: break-all;
+                overflow-wrap: anywhere;
+            }
+
+            /* 照片类型单选：可换行，触控区域足够 */
+            .radio-group {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .radio-label {
+                flex: 1 1 auto;
+                justify-content: center;
+                padding: 12px 14px;
+            }
+
+            /* 提交按钮全宽、纵向排列 */
+            .action-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .action-section .btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 44px;
+            }
+
+            /* 缓冲区照片网格：两列，列宽可收缩避免横向滚动 */
+            .photo-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            .photo-image {
+                height: 160px;
+            }
+
+            .photo-info {
+                padding: 12px;
+            }
+
+            /* 长文件名截断 */
+            .photo-filename {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                word-break: break-all;
+            }
+
+            .photo-actions .btn {
+                min-height: 36px;
+            }
+
+            /* 缓冲区标题栏改为纵向堆叠（表单本身是行内 flex，此处补充换行与全宽） */
+            .buffer-section {
+                padding: 16px;
+            }
+
+            .buffer-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+            }
+
+            .buffer-header form {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .buffer-header form .btn {
+                flex: 1 1 100%;
+                justify-content: center;
+                min-height: 40px;
+            }
+
+            .empty-state {
+                padding: 40px 16px;
+            }
+
+            .alert {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+        }
+
+        /* 二档：小屏手机（<=480px） */
+        @media (max-width: 480px) {
+            /* 照片卡片改为单列堆叠 */
+            .photo-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .photo-image {
+                height: 180px;
+            }
+
+            /* 照片类型选项纵向铺满 */
+            .radio-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .radio-label {
+                width: 100%;
+            }
+
+            .btn {
+                min-height: 36px;
+            }
+        }
     </style>
 </head>
 <body>
