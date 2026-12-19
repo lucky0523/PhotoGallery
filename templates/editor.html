@@ -822,6 +822,7 @@
     var modifying_id = -1;
     var pick_longitude = -1;
     var pick_latitude = -1;
+    var pick_marker = null;
     
     // 初始化地图
     function initMap() {
@@ -836,12 +837,26 @@
         });
         
         map.addEventListener('click', function (e) {
-            pick_longitude = e.latlng.lng;
-            pick_latitude = e.latlng.lat;
-            $("#pick_lng_text").text(pick_longitude.toFixed(6));
-            $("#pick_lat_text").text(pick_latitude.toFixed(6));
-            fetch_region(pick_longitude.toFixed(6), pick_latitude.toFixed(6));
+            set_pick_point(e.latlng.lng, e.latlng.lat);
         });
+    }
+
+    // 设置选点：更新坐标显示、行政区查询与地图标记
+    function set_pick_point(lng, lat) {
+        pick_longitude = lng;
+        pick_latitude = lat;
+        $("#pick_lng_text").text(lng.toFixed(6));
+        $("#pick_lat_text").text(lat.toFixed(6));
+        fetch_region(lng.toFixed(6), lat.toFixed(6));
+        if (map) {
+            if (!pick_marker) {
+                pick_marker = new BMapGL.Marker(new BMapGL.Point(lng, lat));
+                pick_marker.setTop(true);
+                map.addOverlay(pick_marker);
+            } else {
+                pick_marker.setPosition(new BMapGL.Point(lng, lat));
+            }
+        }
     }
 
     // 切换地图类型并同步按钮高亮
@@ -897,8 +912,21 @@
         // 重新调整地图大小
         if (map) {
             set_map_type("normal");  // 每次打开弹窗都回到普通地图
+            // 照片已有经纬度时，直接定位到该位置
+            var lon = parseFloat(document.getElementById("longitude_" + m_id).value);
+            var lat = parseFloat(document.getElementById("latitude_" + m_id).value);
+            var has_location = !isNaN(lon) && !isNaN(lat) && !(lon == -1 && lat == -1);
+            if (has_location) {
+                set_pick_point(lon, lat);
+            } else if (pick_marker) {
+                map.removeOverlay(pick_marker);  // 无地理位置的图片不残留上次的标记
+                pick_marker = null;
+            }
             setTimeout(function() {
                 map.resize();
+                if (has_location) {
+                    map.centerAndZoom(new BMapGL.Point(lon, lat), 16);
+                }
             }, 100);
         }
     }
