@@ -1,0 +1,13 @@
+{% extends 'console/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="card frame-card">
+    <div class="frame-bar">
+        <span>{{ page_title }}</span>
+        <a class="btn btn-secondary" href="{{ frame_url }}" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
+    <iframe src="{{ frame_url }}" title="{{ page_title }}"></iframe>
+</div>
+{% endblock %}

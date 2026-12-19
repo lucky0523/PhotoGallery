@@ -1,0 +1,137 @@
+{% extends 'console/base.html' %}
+
+{% block title %}仪表盘{% endblock %}
+
+{% block content %}
+<h1 class="page-title">仪表盘</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">今日访问量（PV）</div>
+        <div class="stat-value">{{ today_pv }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">今日访客（UV，按 IP 去重）</div>
+        <div class="stat-value">{{ today_uv }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">今日错误数（状态码 400 以上）</div>
+        <div class="stat-value error">{{ today_errors }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">总访问量</div>
+        <div class="stat-value">{{ total_pv }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">近 7 天每日访问量</h2>
+    <div class="bars">
+        {% for day in days %}
+        <div class="bar-item">
+            <div class="bar-value">{{ day.count }}</div>
+            <div class="bar" style="height: {{ day.percent }}%"></div>
+            <div class="bar-label">{{ day.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="card">
+        <h2 class="card-title">热门访问路径 Top 5</h2>
+        {% if top_paths %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>路径</th>
+                    <th>访问量</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in top_paths %}
+                <tr>
+                    <td><span class="truncate">{{ item.path }}</span></td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">暂无数据</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">访问来源 IP Top 5</h2>
+        {% if top_ips %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>IP</th>
+                    <th>访问量</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in top_ips %}
+                <tr>
+                    <td>{{ item.ip }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">暂无数据</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">最近 10 条访问记录</h2>
+    {% if recent_logs %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>时间</th>
+                <th>方法</th>
+                <th>路径</th>
+                <th>状态码</th>
+                <th>耗时</th>
+                <th>IP</th>
+                <th>管理员</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for log in recent_logs %}
+            <tr>
+                <td class="mono">{{ log.time|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ log.method }}</td>
+                <td><span class="truncate">{{ log.path }}</span></td>
+                <td>
+                    {% if log.status_code >= 400 %}
+                    <span class="badge badge-err">{{ log.status_code }}</span>
+                    {% elif log.status_code >= 300 %}
+                    <span class="badge badge-warn">{{ log.status_code }}</span>
+                    {% else %}
+                    <span class="badge badge-ok">{{ log.status_code }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ log.duration_ms }} ms</td>
+                <td class="mono">{{ log.ip|default:"-" }}</td>
+                <td>{% if log.is_staff %}<span class="tag">是</span>{% else %}否{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty">暂无访问记录</div>
+    {% endif %}
+</div>
+{% endblock %}

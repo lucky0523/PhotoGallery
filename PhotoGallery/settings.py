@@ -31,7 +31,6 @@ ALLOWED_HOSTS = ['huoyi.dynv6.net', 'www.huoyi.dynv6.net', 'localhost', '127.0.0
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -39,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'PhotoInfo',
     'request',
+    'console',
 ]
 
 MIDDLEWARE = [
@@ -49,6 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'console.middleware.VisitLogMiddleware',  # 全站访问日志，必须在 AuthenticationMiddleware 之后
     'request.middleware.RequestMiddleware',
 ]
 
@@ -139,6 +140,12 @@ UPLOADED_IMAGE_ROOT = os.path.join(MEDIA_ROOT, "uploaded")
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# 自定义后台（console）相关配置
+LOGIN_URL = '/console/login/'
+LOGIN_REDIRECT_URL = '/console/'
+# 后台用 iframe 内嵌 uploader / editor，必须允许同源框架嵌套
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 # django-request 配置
 

@@ -14,6 +14,7 @@ from django.db.models import Q
 
 from PhotoGallery.common import Static, utils
 from PhotoInfo.models import PhotoInfo
+from console.permissions import staff_required
 
 
 def require_internal_request(view_func):
@@ -135,6 +136,7 @@ def query_list(request):
 
 
 # interface
+@staff_required
 def editor(request):
     msg = ''
     id_str = request.GET.get('id', -1)
@@ -147,6 +149,7 @@ def editor(request):
 
 
 # test interface
+@staff_required
 def reset(request):
     plist = PhotoInfo.objects.all()
     for p in plist:
@@ -158,6 +161,7 @@ def reset(request):
     return HttpResponse('reset done')
 
 # interface
+@staff_required
 def uploader(request):
     # action有两种，upload和add_to_album
     # upload是上传至缓冲区，add_to_album是添加至相册
@@ -247,6 +251,7 @@ def uploader(request):
 
 
 # interface
+@staff_required
 @require_internal_request
 def action(request):
     logger.info('Action request: %s', request.GET)
@@ -327,6 +332,7 @@ def position_picker(request):
 
 
 # internal interface
+@staff_required
 @require_internal_request
 def geocode(request):
     lng = request.GET.get('lng', None)
