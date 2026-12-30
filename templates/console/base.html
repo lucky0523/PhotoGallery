@@ -452,8 +452,8 @@
         <a href="{% url 'console:dashboard' %}" {% if request.path == '/console/' %}class="active"{% endif %}>仪表盘</a>
         <a href="{% url 'console:visits' %}" {% if request.path == '/console/visits/' %}class="active"{% endif %}>访问记录</a>
         <div class="menu-title">内容</div>
-        <a href="{% url 'console:uploader' %}" {% if request.path == '/console/uploader/' %}class="active"{% endif %}>上传图片</a>
-        <a href="{% url 'console:editor' %}" {% if request.path == '/console/editor/' %}class="active"{% endif %}>编辑图片</a>
+        <a href="{% url 'console:uploader' %}" {% if request.path == '/console/uploader/' or request.path == '/uploader' %}class="active"{% endif %}>上传图片</a>
+        <a href="{% url 'console:editor' %}" {% if request.path == '/console/editor/' or request.path == '/editor' %}class="active"{% endif %}>编辑图片</a>
         <div class="menu-title">其它</div>
         <a href="/">返回前台</a>
         <form method="post" action="{% url 'console:logout' %}">
@@ -466,5 +466,6 @@
         {% block content %}{% endblock %}
     </main>
 </div>
+{% block extra_script %}{% endblock %}
 </body>
 </html>

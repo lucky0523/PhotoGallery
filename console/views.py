@@ -163,11 +163,13 @@ def visits(request):
 
 @staff_required
 def uploader_page(request):
-    """内嵌上传页"""
-    return render(request, 'console/frame.html', {'page_title': '上传图片', 'frame_url': '/uploader'})
+    """上传图片：复用前台视图，模板已继承后台布局"""
+    from PhotoGallery import views as gallery_views
+    return gallery_views.uploader(request)
 
 
 @staff_required
 def editor_page(request):
-    """内嵌编辑页"""
-    return render(request, 'console/frame.html', {'page_title': '编辑图片', 'frame_url': '/editor'})
+    """编辑图片：复用前台视图，模板已继承后台布局"""
+    from PhotoGallery import views as gallery_views
+    return gallery_views.editor(request)

@@ -1,11 +1,13 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>相册编辑</title>
-    <link href="/static/css/tabler.min.css" rel="stylesheet"/>
-    <style>
+{% extends 'console/base.html' %}
+
+{% block title %}相册编辑{% endblock %}
+
+{% block extra_style %}
+<link href="/static/css/tabler.min.css" rel="stylesheet"/>
+<style>
+    /* 子页使用自己的布局，去掉后台内容区的默认内边距 */
+    .content { padding: 0; }
+
         * {
             box-sizing: border-box;
         }
@@ -463,21 +465,6 @@
                 overflow-x: hidden;
             }
 
-            /* 顶部导航：允许换行，加大点击区域 */
-            .nav-links {
-                flex-wrap: wrap;
-                gap: 8px;
-                padding: 8px 12px;
-                margin-bottom: 8px;
-            }
-
-            .nav-links a {
-                display: inline-flex;
-                align-items: center;
-                padding: 8px 12px;
-                min-height: 36px;
-            }
-
             /* 页面标题区收紧 */
             .page-header {
                 padding: 16px;
@@ -666,10 +653,9 @@
             }
         }
     </style>
-</head>
-<body>
-{% include 'backend_header.html' %}
+{% endblock %}
 
+{% block content %}
 <div class="page-header">
     <h1>相册编辑</h1>
     <p>管理照片信息、设置地理位置坐标</p>
@@ -813,7 +799,9 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_script %}
 <script src="/static/js/jquery-3.1.1.min.js"></script>
 <script src="//api.map.baidu.com/api?type=webgl&v=1.0&ak=TSuBY5iecr0Qjq8jvTJrghaLchcEsXMG"></script>
 <script type="text/javascript">
@@ -1093,5 +1081,4 @@
         }
     }
 </script>
-</body>
-</html>
+{% endblock %}

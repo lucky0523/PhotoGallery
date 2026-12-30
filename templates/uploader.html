@@ -1,11 +1,13 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>上传图片</title>
-    <link href="/static/css/tabler.min.css" rel="stylesheet"/>
-    <style>
+{% extends 'console/base.html' %}
+
+{% block title %}上传图片{% endblock %}
+
+{% block extra_style %}
+<link href="/static/css/tabler.min.css" rel="stylesheet"/>
+<style>
+    /* 子页使用自己的布局，去掉后台内容区的默认内边距 */
+    .content { padding: 0; }
+
         * {
             box-sizing: border-box;
         }
@@ -433,21 +435,6 @@
                 overflow-x: hidden;
             }
 
-            /* 顶部导航：允许换行，加大点击区域 */
-            .nav-links {
-                flex-wrap: wrap;
-                gap: 8px;
-                padding: 8px 12px;
-                margin-bottom: 8px;
-            }
-
-            .nav-links a {
-                display: inline-flex;
-                align-items: center;
-                padding: 8px 12px;
-                min-height: 36px;
-            }
-
             .page-header {
                 padding: 16px;
                 margin-bottom: 16px;
@@ -618,10 +605,9 @@
             }
         }
     </style>
-</head>
-<body>
-{% include 'backend_header.html' %}
+{% endblock %}
 
+{% block content %}
 <div class="page-header">
     <h1>上传图片</h1>
     <p>上传照片到缓冲区，然后添加到相册</p>
@@ -645,7 +631,7 @@
 
     <!-- Upload Section -->
     <div class="upload-section">
-        <form action="/uploader" method="post" enctype="multipart/form-data" id="upload_form">
+        <form action="{{ request.path }}" method="post" enctype="multipart/form-data" id="upload_form">
             <div class="upload-area" id="upload_area">
                 <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
@@ -700,7 +686,7 @@
     <div class="buffer-section">
         <div class="buffer-header">
             <h2 class="buffer-title">缓冲区</h2>
-            <form action="/uploader" method="post" enctype="multipart/form-data" style="display: flex; gap: 12px; align-items: center;">
+            <form action="{{ request.path }}" method="post" enctype="multipart/form-data" style="display: flex; gap: 12px; align-items: center;">
                 <span class="buffer-count">共 <span>{{ photos|length }}</span> 张照片</span>
                 <input type="hidden" name="amount" value="all">
                 <button type="submit" name="action" value="add_to_album" class="btn btn-success" {% if not photos %}disabled{% endif %}>
@@ -731,7 +717,7 @@
                     
                     <p class="photo-filename">{{ item.formatted_name }}</p>
                     
-                    <form action="/uploader" method="post">
+                    <form action="{{ request.path }}" method="post">
                         <input type="hidden" name="amount" value="one">
                         <input type="hidden" name="is_film" value="{{ item.is_film }}">
                         <input type="hidden" name="path" value="{{ item.image }}">
@@ -767,7 +753,9 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
 
+{% block extra_script %}
 <script>
     const uploadArea = document.getElementById('upload_area');
     const fileInput = document.getElementById('file_input');
@@ -838,5 +826,4 @@
         updateFileList();
     }
 </script>
-</body>
-</html>
+{% endblock %}
